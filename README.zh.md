@@ -4,22 +4,18 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web UI 的移动端修复插件。
 
-纯客户端覆盖层（CSS + 少量可逆的 document 监听），在窄屏（视口 ≤700px）下修复最影响使用的移动端问题，完全不改动产品源码。**v1.12.0** 起并入了原 [dsh-terminal-keys](https://github.com/gmugu/dsh-terminal-keys) 插件：Web 终端的触屏按键面板。当前基线：**v1.13.0**，针对 dsh **0.2.2-rc.1**。0.2.2-rc.1 已原生覆盖的修复（设置面板、目录选择器底栏、侧栏抽屉、行操作常显、触屏 tooltip、计划待审卡片、点外收起、发送后收键盘、侧栏行首点）已从本插件移除；composer 的软键盘抬升与「+」键盘守卫也已删除，键盘驱动的几何改动只剩**右栏终端光标跟随**。
+纯客户端覆盖层（CSS + 少量可逆的 document 监听），在窄屏（视口 ≤767px）下修复最影响使用的移动端问题，完全不改动产品源码。**v1.12.0** 起并入了原 [dsh-terminal-keys](https://github.com/gmugu/dsh-terminal-keys) 插件：Web 终端的触屏按键面板。当前基线：**v1.14.0**，针对 dsh **0.3.0-rc.4**。产品已原生覆盖的修复（设置面板、目录选择器底栏、侧栏抽屉、行操作常显、触屏 tooltip、计划待审卡片、点外收起、发送后收键盘、侧栏行首点）已从本插件移除；open-in-app 的隐藏规则也已删除——0.3.0-rc.4 已不需要；composer 的软键盘抬升与「+」键盘守卫也已删除，键盘驱动的几何改动只剩**右栏终端光标跟随**。
 
 ## 功能清单
 
-### CSS 修复（`@media (max-width: 700px)`）
+### CSS 修复（`@media (max-width: 767px)`）
 
-1. **右栏触屏可用** — dockkit 标签条硬禁了全部触摸动作（桌面靠 JS 平移、拖拽排序），手机上溢出的标签条完全滑不动：重新放开横向平移（`touch-action: pan-x`）。全屏/模式切换按钮与分屏按钮隐藏——≤700px 下全屏是唯一有用的形态、分屏是桌面手势——「收起侧边栏」与「新建标签」保留
+1. **右栏触屏可用** — dockkit 标签条硬禁了全部触摸动作（桌面靠 JS 平移、拖拽排序），手机上溢出的标签条完全滑不动：重新放开横向平移（`touch-action: pan-x`）。全屏/模式切换按钮与分屏按钮隐藏——≤767px 下全屏是唯一有用的形态、分屏是桌面手势——「收起侧边栏」与「新建标签」保留
 2. **限制页面缩放，输入聚焦不再自动放大** — iOS 会对聚焦时计算字号小于 16px 的输入框自动放大页面。不改任何字号：给 viewport meta 追加 `maximum-scale=1`，聚焦输入框的自动放大被抑制；用户双指捏合缩放不受影响（iOS 无障碍策略始终允许捏合）
 3. **锁定页面级滚动** — 应用是 100% 高的全屏外壳，所有滚动都应发生在内部区域，但 iOS 仍允许页面本体上下橡皮筋滚动，且在系统面板/键盘弹出后可能卡在错位位置。锁定 `html/body`（`overflow: hidden` + `overscroll-behavior: none`）；内部滚动容器（会话、侧栏、设置页）不受影响，双指捏合缩放属视口手势也不受影响
-4. **隐藏 open-in-app 打开按钮** — 所有把路径交给本地应用的入口：会话头部的「在 {app} 中打开工作目录」、文件页签头部的「通过资源管理器打开」、文件预览卡的「代码 / 更多打开方式」分体。它们都带 `data-open-target` 标记（目录入口是 `directory`，紧凑文件分体是 `file` + `data-open-path`），一条规则按 kind 全部隐藏；整个分体一起消失——主按钮打开默认应用、箭头是「更多打开方式」菜单。会话日志的「更多操作」菜单刻意保留——0.2.2-rc.1 起它还带「复制会话为 Markdown」，手机上同样有用
-
-> 0.2.2-rc.1 重构了右栏 dockkit 的结构（`data-dockkit-strip*` / `-split-button` 已改为 `pane` / `column` / `split-control` 等），上面第 1 条在当前版本暂不命中，待后续适配；其余条目不受影响。
-
 ### JS 行为
 
-1. **回车永远是换行，发送只走 ↑ 按钮** — 软键盘没有 Shift，回车键永远无法换行。≤700px 下每次回车按键被拦截，替换为合成的 `insertLineBreak`，经 Lexical 实时 beforeinput 管线插入（keydown 路线在 IME 组合态下不可靠）。键面经 `enterkeyhint="enter"` 显示为「换行」。把回车提交为 `"\n "` insertText 再补一个纠正 Backspace 的软键盘（微信输入法）同样重定向为换行，纠正 Backspace 在短窗口内被吞掉。按键长按重复被吞（每次物理按压一个换行）；中文组合态、Ctrl/Meta、命令菜单打开、只读态全部原样放行。每次换行后页面滚动归位、输入框的所有可滚动祖先回钉到底部
+1. **回车永远是换行，发送只走 ↑ 按钮** — 软键盘没有 Shift，回车键永远无法换行。≤767px 下每次回车按键被拦截，替换为合成的 `insertLineBreak`，经 Lexical 实时 beforeinput 管线插入（keydown 路线在 IME 组合态下不可靠）。键面经 `enterkeyhint="enter"` 显示为「换行」。把回车提交为 `"\n "` insertText 再补一个纠正 Backspace 的软键盘（微信输入法）同样重定向为换行，纠正 Backspace 在短窗口内被吞掉。按键长按重复被吞（每次物理按压一个换行）；中文组合态、Ctrl/Meta、命令菜单打开、只读态全部原样放行。每次换行后页面滚动归位、输入框的所有可滚动祖先回钉到底部
 2. **右栏终端键盘跟随光标** — 右栏终端输入持有焦点期间，用光标（xterm 把隐藏辅助 textarea 钉在光标行，其 rect 即光标位置）与键盘顶缘做布局坐标比较：没挡住 → 界面完全不动（新终端、输出很短、刚 clear 过）；挡住了 → 外壳只上移被挡住的差值（封顶键盘高度），并以 300ms 间隔随输出滚动复测。不做 resize——pty 根本不知道键盘存在，历史零丢失；测量时把已施加的抬升加回（幂等重测、不振荡），抬升恰好揭示光标后 WebKit 的光标回显平移自然无事可做。对应 CSS 为第 9 条的外壳 `translateY(var(--mobilefix-kb))`；composer 不参与抬升。
 
 ### 终端按键（并入自 dsh-terminal-keys）
@@ -33,7 +29,7 @@
 
 模块声明 `inject: ["slots", "locale", "sidebarRight", "webTerminals"]`——终端面板消费这些原生 Web 应用服务；移动修复本身一个都不需要。样式标签、全部监听与 viewport meta 统一在插件卸载清理中还原——完全可逆。
 
-各行为挂在产品稳定契约上——原生 `data-*` 语义属性（`data-composer-card`、`data-composer-seat`、`data-composer-input`、`data-sidebar-terminal`、`data-dockkit-*`、`data-sidebar-right-*`、`data-open-target`、`data-open-path`）：
+各行为挂在产品稳定契约上——原生 `data-*` 语义属性（`data-composer-card`、`data-composer-seat`、`data-composer-input`、`data-sidebar-terminal`、`data-dockkit-*`、`data-sidebar-right-*`）：
 
 - `focusin` — 终端键盘抬升的布防（焦点落在右栏终端时立即测量，并启动 300ms 复测）；composer 上则设置 `enterkeyhint` 提示（回车键显示为「换行」）
 - `focusout` — 终端失去焦点即撤防并清空 `--mobilefix-kb`
@@ -47,7 +43,7 @@
 
 ## 兼容性
 
-- 需要 Harness Web profile（`dsh --profile web`）；面向 **0.2.2-rc.1** 适配（Lexical 编辑器自 0.1.2-rc.1 起）。设置面板、目录选择器底栏、侧栏抽屉、行操作常显、触屏 tooltip、计划待审卡片、后台任务弹层、点外收起、发送后收键盘与侧栏行首点这些修复已由 0.2.2-rc.1 原生提供，插件不再包含；composer 的软键盘抬升与「+」键盘守卫已删除，键盘抬升只保留**右栏终端光标跟随**（页面级滚动锁定仍保留）；右栏标签条与终端面板仍需本插件。并入的终端按键面板使用 **0.2.0-rc** 线起的 `sidebarRight` / `webTerminals` 客户端服务（Web 应用的基线包）
+- 需要 Harness Web profile（`dsh --profile web`）；面向 **0.3.0-rc.4** 适配（Lexical 编辑器自 0.1.2-rc.1 起）。产品已原生提供的移动端修复不再由本插件重复；页面级滚动锁定、viewport meta 守卫、右栏标签条触屏规则与终端面板仍需本插件。0.3.0-rc.4 已不需要隐藏 open-in-app 控件，对应规则已移除。并入的终端按键面板使用 Web 应用的 `sidebarRight` / `webTerminals` 客户端服务。窄屏下普通 Enter 始终换行，因此 0.3.0-rc.4 的「繁忙时的发送行为」设置作用于发送按钮与 Ctrl/Cmd+Enter，而不会作用于普通 Enter；Ctrl/Meta+Enter 仍会交给产品的加速发送。
 - 若此前安装过独立的 `dsh-terminal-keys` 插件，请移除或禁用——本插件已内置该面板，两者同时启用会重复出现
 - 选择器针对产品稳定契约（data-* 语义、类名后缀、role），同版本线内稳定；产品大改版后可能需要小幅调整
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-web-mobile-fix",
-  "version": "1.13.0",
-  "description": "Mobile fixes for the DeepSeek Harness Web UI: Enter→newline, terminal keyboard lift that follows the pty caret, open-in-app button hiding, right-panel strip cleanup and page scroll lock on narrow (≤700px) screens, plus a touch terminal key panel (Esc/Tab, sticky Ctrl/Alt, arrows). Pure client-side.",
+  "version": "1.14.0",
+  "description": "Mobile fixes for the DeepSeek Harness Web UI: Enter→newline, terminal keyboard lift that follows the pty caret, right-panel strip cleanup and page scroll lock on narrow (≤767px) screens, plus a touch terminal key panel (Esc/Tab, sticky Ctrl/Alt, arrows). Pure client-side.",
   "author": "MuGu",
   "license": "MIT",
   "type": "module",
@@ -47,6 +47,6 @@
   ],
   "engines": {
     "node": ">=24",
-    "dsh": ">=0.2.2-rc.1"
+    "dsh": "^0.3.0-rc.4"
   }
 }
