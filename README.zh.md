@@ -4,7 +4,7 @@
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web UI 的移动端修复插件。
 
-纯客户端覆盖层（CSS + 少量可逆的 document 监听），在窄屏（视口 ≤767px）下修复最影响使用的移动端问题，完全不改动产品源码。**v1.12.0** 起并入了原 [dsh-terminal-keys](https://github.com/gmugu/dsh-terminal-keys) 插件：Web 终端的触屏按键面板。当前基线：**v1.14.0**，针对 dsh **0.3.0-rc.4**。产品已原生覆盖的修复（设置面板、目录选择器底栏、侧栏抽屉、行操作常显、触屏 tooltip、计划待审卡片、点外收起、发送后收键盘、侧栏行首点）已从本插件移除；open-in-app 的隐藏规则也已删除——0.3.0-rc.4 已不需要；composer 的软键盘抬升与「+」键盘守卫也已删除，键盘驱动的几何改动只剩**右栏终端光标跟随**。
+纯客户端覆盖层（CSS + 少量可逆的 document 监听），在窄屏（视口 ≤767px）下修复最影响使用的移动端问题，完全不改动产品源码。**v1.12.0** 起并入了原 [dsh-terminal-keys](https://github.com/gmugu/dsh-terminal-keys) 插件：Web 终端的触屏按键面板。当前基线：**v1.14.1**，针对 dsh **0.3.0-rc.4**。产品已原生覆盖的修复（设置面板、目录选择器底栏、侧栏抽屉、行操作常显、触屏 tooltip、计划待审卡片、点外收起、发送后收键盘、侧栏行首点）已从本插件移除；open-in-app 的隐藏规则也已删除——0.3.0-rc.4 已不需要；composer 的软键盘抬升与「+」键盘守卫也已删除，键盘驱动的几何改动只剩**右栏终端光标跟随**。
 
 ## 功能清单
 
@@ -23,6 +23,7 @@
 
 1. **Web 终端触屏按键面板** — 手持指针（粗指针 / 无 hover）且右栏终端标签在前台时，出现一个可拖动的 body 级按键卡片，补足手机键盘缺失的键：**Esc / Tab / Ctrl / Alt / ← ↑ ↓ →**，固定 4×2 网格，方向键长按连发。卡片 z-index 2000 挂在 body 层，右栏面板展开时也始终可点；终端标签、侧栏或触控能力消失的瞬间面板随之隐藏。位置是唯一的用户拖动锚点，存于 `localStorage`（`terminalKeys:position`，按比例保存——旋转屏幕后仍在界内）；「当前无激活终端 / 终端暂不可写入」以闪烁行提示，而不是静默失败
 2. **Ctrl/Alt 粘滞键可与自带键盘组合** — Ctrl 与 Alt 互斥：点亮一个自动释放另一个；粘滞期间在终端表面敲下的裸键（实体键盘 keydown，或软键盘落在 xterm textarea 上的 beforeinput）都会在终端消费前改写成对应的控制/Meta 序列——字母变 Ctrl+字母 / Alt+字母，方向键变带修饰的 CSI 序列，Backspace 变 Ctrl+Backspace / Alt+Backspace。修饰键用一次即自释放，面板隐藏时自动解除
+3. **按键不抢终端焦点** — 点按键不会把焦点从 xterm 的隐藏辅助 textarea 移走，手机软键盘因此保持打开。`pointerdown` 与随后合成的 `mousedown` 都会取消默认行为；按下时记住终端输入，平台若仍移动焦点就立刻放回；焦点一旦落到按键按钮上也直接交还。这与产品 composer 按钮使用的 `mousedown` 焦点守卫一致
 
 ## 工作原理
 
@@ -101,7 +102,7 @@ ln -sfn ../../plugins/mobile-fix "$PROFILE/node_modules/@dsh-profile/mobile-fix"
 
 ## 验证
 
-用手机宽度窗口打开 Web UI——回车插入换行而不是发送（软键盘键面显示「换行」）；右栏终端聚焦后，光标不会被软键盘挡住（外壳按被挡差值上移）。在 WebKit 触屏视口下，工作区行的更多操作与面板右上角的更多操作菜单都必须能绘制并接受点击。DevTools 里注入的标签是 `style[data-plugin="dsh-web-mobile-fix"]`，头部注释标有运行版本。终端面板：在触屏（或模拟触屏）窗口于右栏打开终端标签——按键卡片 `.tk-card` 出现，方向键写入 pty，Ctrl/Alt 互斥点亮。
+用手机宽度窗口打开 Web UI——回车插入换行而不是发送（软键盘键面显示「换行」）；右栏终端聚焦后，光标不会被软键盘挡住（外壳按被挡差值上移）。在 WebKit 触屏视口下，工作区行的更多操作与面板右上角的更多操作菜单都必须能绘制并接受点击。DevTools 里注入的标签是 `style[data-plugin="dsh-web-mobile-fix"]`，头部注释标有运行版本。终端面板：在触屏（或模拟触屏）窗口于右栏打开终端标签——按键卡片 `.tk-card` 出现，方向键写入 pty，Ctrl/Alt 互斥点亮。终端输入持有焦点、手机软键盘打开时，点面板任意按键，输入法必须保持打开，同时按键仍写入 pty。
 
 ## 回滚
 
